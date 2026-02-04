@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TourKhata - GitHub Ready</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.1/dist/sweetalert2.all.min.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        :root {
+            --bg: #0f172a; --card: #1e293b; --cyan: #00f2ff;
+            --pink: #ff00e5; --white: #f8fafc; --gray: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; }
+        body { background: var(--bg); color: var(--white); padding: 20px; padding-bottom: 100px; line-height: 1.6; }
+
+        .page { display: none; animation: fadeIn 0.4s ease; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .brand-name { text-align: center; font-size: 36px; font-weight: 700; color: var(--cyan); margin-top: 10px; }
+        .tagline { text-align: center; font-size: 14px; color: var(--gray); margin-bottom: 30px; }
+
+        .header { display: flex; align-items: center; margin-bottom: 25px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .back-btn { background: rgba(255,255,255,0.1); border: none; color: var(--cyan); padding: 8px 15px; border-radius: 12px; cursor: pointer; margin-right: 15px; }
+
+        .project-card {
+            background: linear-gradient(145deg, #1e293b, #151f30); border-radius: 24px; padding: 22px; margin-bottom: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.05); display: flex; justify-content: space-between; align-items: center;
+        }
+        
+        .btn-fixed { position: fixed; bottom: 30px; left: 20px; right: 20px; z-index: 100; }
+        .btn { width: 100%; padding: 16px; border: none; border-radius: 18px; font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .btn-cyan { background: linear-gradient(90deg, #00f2ff, #00d4ff); color: #000; box-shadow: 0 8px 20px rgba(0, 242, 255, 0.3); }
+        
+        .card { background: var(--card); border-radius: 24px; padding: 25px; margin-bottom: 25px; border: 1px solid rgba(255, 255, 255, 0.05); }
+        input, select { width: 100%; padding: 16px; background: rgba(0, 0, 0, 0.2); border: 1px solid #334155; border-radius: 15px; color: white; margin-bottom: 18px; outline: none; }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .s-card { background: rgba(0, 242, 255, 0.05); padding: 18px; border-radius: 20px; text-align: center; border: 1px solid rgba(0, 242, 255, 0.1); }
+        
+        .ledger-row { display: flex; justify-content: space-between; padding: 18px; background: rgba(255, 255, 255, 0.02); border-radius: 18px; margin-bottom: 12px; border-left: 5px solid var(--cyan); align-items: center; }
+        
+        /* GitHub Safe SweetAlert Style */
+        .swal2-popup { background: #1e293b !important; color: white !important; border-radius: 25px !important; border: 1px solid var(--cyan) !important; }
+        
+        #report-capture { padding: 20px; background: #0f172a; border-radius: 20px; }
+        .report-header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid var(--cyan); padding-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="step0" class="page active">
+        <div class="brand-name">Tour<span style="color:var(--pink)">Khata</span></div>
+        <p class="tagline">"স্মার্ট হিসাবের সহজ খাতা"</p>
+        <div id="projectListArea"></div>
+        <div class="btn-fixed"><button class="btn btn-cyan" onclick="startNewProject()">+ নতুন প্রজেক্ট তৈরি করুন</button></div>
+    </div>
+
+    <div id="step1" class="page">
+        <div class="header"><button class="back-btn" onclick="showStep(0)">❮</button><h2>ট্যুরের নাম</h2></div>
+        <div class="card">
+            <input type="text" id="pName" placeholder="উদা: নীলগিরি ভ্রমণ">
+            <button class="btn btn-cyan" onclick="saveProjectInfo()">পরবর্তী ধাপ ❯</button>
+        </div>
+    </div>
+
+    <div id="step2" class="page">
+        <div class="header"><button class="back-btn" onclick="showStep(1)">❮</button><h2>সাথী যোগ করুন</h2></div>
+        <div class="card">
+            <div style="display:flex; gap:10px;"><input type="text" id="mName" placeholder="নাম"><button onclick="addM()" style="width:60px; height:55px; border-radius:15px; background:var(--cyan); border:none; font-weight:bold; font-size: 20px;">+</button></div>
+            <div id="mList" style="margin: 20px 0;"></div>
+            <button class="btn btn-cyan" onclick="finishProjectSetup()">সবাই রেডি! 🚀</button>
+        </div>
+    </div>
+
+    <div id="step3" class="page">
+        <div class="header"><button class="back-btn" onclick="showStep(0)">🏠 হোম</button><h2 id="dashTitle">হিসাব</h2></div>
+        
+        <div id="report-capture">
+            <div class="report-header"><h2 id="reportTourName" style="color:var(--cyan)">TourKhata Report</h2><p id="reportDate"></p></div>
+            <div class="grid">
+                <div class="s-card"><span>মোট খরচ</span><h3 id="statExp" style="color:var(--cyan)">৳ 0</h3></div>
+                <div class="s-card"><span>মাথা পিছু</span><h3 id="statAvg">৳ 0</h3></div>
+            </div>
+            <div id="ledgerBody"></div>
+        </div>
+
+        <div class="card" style="margin-top:20px">
+            <h4 style="margin-bottom:15px">💸 লেনদেন যোগ করুন</h4>
+            <input type="number" id="eAmt" placeholder="খরচের পরিমাণ">
+            <select id="eType" onchange="toggleMSelect()"><option value="shared">সবার সমান খরচ</option><option value="selected">নির্দিষ্ট কারো খরচ</option></select>
+            <div id="mSelectArea" style="display:none; background:rgba(0,0,0,0.3); padding:15px; border-radius:15px; margin-bottom:15px;"></div>
+            <button class="btn btn-cyan" onclick="saveExp()">খরচ সেভ করুন</button>
+            <hr style="margin: 25px 0; opacity: 0.1;">
+            <select id="pMember"></select><input type="number" id="pAmt" placeholder="টাকা জমা">
+            <button class="btn" style="background:var(--pink); color:white" onclick="savePay()">জমা সেভ করুন</button>
+        </div>
+        
+        <button class="btn" style="background:#334155; color:white; margin-bottom: 20px;" onclick="downloadReportImage()">📸 ক্লিয়ার রিপোর্ট ডাউনলোড</button>
+    </div>
+
+    <script>
+        let tours = JSON.parse(localStorage.getItem('tours_collection')) || [];
+        let activeTourIndex = null; let tempMembers = [];
+
+        // SweetAlert চেক করার জন্য সেফ ফাংশন
+        const alarm = (title, icon = 'success') => {
+            if (typeof Swal !== 'undefined') {
+                return Swal.fire({ title: title, icon: icon, showConfirmButton: false, timer: 1200, position: 'center' });
+            } else {
+                alert(title); // SweetAlert লোড না হলে ব্যাকআপ হিসেবে কাজ করবে
+            }
+        }
+
+        function showStep(step) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('step' + step).classList.add('active');
+            if(step === 0) renderHome();
+            window.scrollTo(0,0);
+        }
+
+        function renderHome() {
+            const listArea = document.getElementById('projectListArea');
+            if(!listArea) return;
+            listArea.innerHTML = tours.length === 0 ? `<p style="text-align:center; padding:50px 0; color:var(--gray)">কোনো ট্যুর খাতা খোলা নেই।</p>` : 
+            tours.map((t, i) => `
+                <div class="project-card">
+                    <div onclick="openTour(${i})" style="flex-grow:1; cursor:pointer">
+                        <h3>📁 ${t.name}</h3>
+                        <small style="color:var(--gray)">👥 ${t.members.length} জন যাত্রী</small>
+                    </div>
+                    <button onclick="deleteProject(${i})" style="background:none; border:none; cursor:pointer; font-size: 18px;">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        function startNewProject() { document.getElementById('pName').value = ''; showStep(1); }
+
+        async function saveProjectInfo() {
+            const name = document.getElementById('pName').value;
+            if(!name) return alarm('নাম দিন!', 'error');
+            await alarm('নাম সেভ হয়েছে!', 'success');
+            tempMembers = []; 
+            document.getElementById('mList').innerHTML = ''; 
+            showStep(2);
+        }
+
+        function addM() {
+            let n = document.getElementById('mName').value;
+            if(!n) return alarm('নাম লিখুন', 'warning');
+            tempMembers.push({ id: 'm' + Date.now(), name: n });
+            document.getElementById('mName').value = '';
+            document.getElementById('mList').innerHTML = tempMembers.map(m => `<div style="padding:12px; background:rgba(0,242,255,0.1); border-radius:12px; margin-bottom:8px;">✅ ${m.name}</div>`).join('');
+            alarm(n + ' যোগ হয়েছে');
+        }
+
+        async function finishProjectSetup() {
+            if(tempMembers.length === 0) return alarm('মেম্বার যোগ করুন', 'error');
+            tours.push({ name: document.getElementById('pName').value, members: tempMembers, expenses: [], payments: [] });
+            localStorage.setItem('tours_collection', JSON.stringify(tours));
+            activeTourIndex = tours.length - 1; 
+            await alarm('খাতা তৈরি সম্পন্ন!', 'success');
+            initDashboard();
+        }
+
+        function openTour(index) { activeTourIndex = index; initDashboard(); }
+
+        function initDashboard() {
+            const tour = tours[activeTourIndex];
+            document.getElementById('dashTitle').innerText = tour.name;
+            document.getElementById('reportTourName').innerText = "TourKhata: " + tour.name;
+            document.getElementById('reportDate').innerText = "তারিখ: " + new Date().toLocaleDateString('bn-BD');
+            document.getElementById('pMember').innerHTML = tour.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+            document.getElementById('mSelectArea').innerHTML = tour.members.map(m => `<div style="margin-bottom:5px"><input type="checkbox" value="${m.id}" class="m-check"> ${m.name}</div>`).join('');
+            updateUI(); showStep(3);
+        }
+
+        function toggleMSelect() { document.getElementById('mSelectArea').style.display = document.getElementById('eType').value === 'selected' ? 'block' : 'none'; }
+
+        function saveExp() {
+            let amt = parseFloat(document.getElementById('eAmt').value); if(!amt) return alarm('টাকা লিখুন', 'warning');
+            let tour = tours[activeTourIndex];
+            if(document.getElementById('eType').value === 'shared') {
+                tour.members.forEach(m => tour.expenses.push({ amt, inv: [m.id] }));
+            } else {
+                let inv = Array.from(document.querySelectorAll('.m-check:checked')).map(c => c.value);
+                if(inv.length === 0) return alarm('মেম্বার সিলেক্ট করুন', 'error');
+                tour.expenses.push({ amt, inv });
+            }
+            saveData(); alarm('খরচ যোগ হয়েছে', 'success');
+        }
+
+        function savePay() {
+            let amt = parseFloat(document.getElementById('pAmt').value); if(!amt) return alarm('টাকা লিখুন', 'warning');
+            tours[activeTourIndex].payments.push({ mid: document.getElementById('pMember').value, amt }); 
+            saveData(); alarm('জমা যোগ হয়েছে', 'success');
+        }
+
+        function saveData() { localStorage.setItem('tours_collection', JSON.stringify(tours)); updateUI(); document.getElementById('eAmt').value = ''; document.getElementById('pAmt').value = ''; }
+
+        function updateUI() {
+            const tour = tours[activeTourIndex]; let totalE = 0, bals = {};
+            tour.members.forEach(m => bals[m.id] = { n: m.name, cost: 0, paid: 0 });
+            tour.expenses.forEach(e => { totalE += e.amt; e.inv.forEach(id => { if(bals[id]) bals[id].cost += (e.amt / e.inv.length); }); });
+            tour.payments.forEach(p => { if(bals[p.mid]) bals[p.mid].paid += p.amt; });
+            document.getElementById('statExp').innerText = '৳' + totalE.toFixed(0);
+            document.getElementById('statAvg').innerText = '৳' + (totalE / tour.members.length).toFixed(0);
+            document.getElementById('ledgerBody').innerHTML = tour.members.map(m => {
+                let diff = bals[m.id].paid - bals[m.id].cost;
+                return `<div class="ledger-row"><div><b>👤 ${bals[m.id].n}</b><br><small>খরচ: ${bals[m.id].cost.toFixed(0)} | জমা: ${bals[m.id].paid.toFixed(0)}</small></div><div style="color:${diff >= 0 ? 'var(--cyan)' : 'var(--pink)'}; font-weight:bold; text-align:right;">${diff >= 0 ? 'পাবে' : 'দিবে'}<br>৳ ${Math.abs(diff).toFixed(0)}</div></div>`;
+            }).join('');
+        }
+
+        function downloadReportImage() {
+            const captureArea = document.getElementById('report-capture');
+            if(typeof html2canvas !== 'undefined') {
+                html2canvas(captureArea, { backgroundColor: '#0f172a', scale: 2 }).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = `TourKhata_${tours[activeTourIndex].name}.png`;
+                    link.href = canvas.toDataURL(); link.click();
+                    alarm('গ্যালারিতে সেভ হয়েছে!');
+                });
+            }
+        }
+
+        function deleteProject(index) {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: 'মুছে ফেলবেন?', text: "এই খাতার সব হিসাব মুছে যাবে!", icon: 'warning',
+                    showCancelButton: true, confirmButtonText: 'হ্যাঁ, মুছুন', cancelButtonText: 'না'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        tours.splice(index, 1); localStorage.setItem('tours_collection', JSON.stringify(tours));
+                        renderHome(); alarm('ডিলিট হয়েছে', 'success');
+                    }
+                });
+            } else {
+                if(confirm("মুছে ফেলবেন?")) {
+                    tours.splice(index, 1); localStorage.setItem('tours_collection', JSON.stringify(tours));
+                    renderHome();
+                }
+            }
+        }
+
+        // Initialize Home
+        window.onload = renderHome;
+    </script>
+</body>
+</html>
